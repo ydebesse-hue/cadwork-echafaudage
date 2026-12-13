@@ -30,6 +30,7 @@ Le développement avance par petites étapes testées une à une dans cadwork pa
 |---|---|---|
 | `TestImport3dc/TestImport3dc.py` | Importe un `.3dc`, écrit un rapport (éléments, P1/P2, cotes, attributs), puis le pose sur un point cliqué par son origine | **Testé et fonctionnel** dans cadwork 2026 |
 | `PaletteEchafaudage/PaletteEchafaudage.py` | Palette tkinter calée à droite de la fenêtre cadwork : catégories automatiques d'après le nom des `.3dc`, vignettes dessinées (ou `apercus/<nom>.png`), filtre, pose | **v0.1 testée et fonctionnelle**. v0.2 livrée, **pas encore de retour utilisateur** |
+| `PoteauMetrix/PoteauMetrix.py` | Génère un poteau standard Metrix (KPT1 à KPT8) en cylindres cadwork, d'après les plans cotés APM : tube Ø48,3 creux, rosaces Ø123,5 percées et festonnées tous les 500 mm, emboîtement Ø38 × 200, trous de goupille Ø13,5, axe. Nom, référence en attribut utilisateur 2, désignation en 3, éléments regroupés. Poids théorique KPT4 9,91 kg (plan : 9,9) | v0.2 livrée, testée hors cadwork seulement |
 | `MTX_export_ifc.rb` | Script Ruby SketchUp : conversion en lot des `.skp` MTX en IFC, DWG ou OBJ | v3 livrée, voir plus bas |
 | `catalogue_metrix.csv` | Catalogue Metrix nettoyé (358 pièces), séparateur `;`, UTF-8 avec BOM | Livré |
 | Étude de faisabilité | Doc Claude : inventaire MTX, correspondance avec cadwork, architecture, phasage | Livrée |
@@ -67,6 +68,13 @@ Le développement avance par petites étapes testées une à une dans cadwork pa
 - Convention retenue : **poser l'origine du fichier sur le point cliqué**.
 - Aucun nom, groupe ou référence sur les éléments. L'attribut utilisateur 1 (« Usinage ») contient « Layer IFC non défini » : prendre un autre numéro d'attribut pour la référence.
 - Les 100 mm sous le tube correspondent probablement à la hauteur d'embase. Question posée à l'utilisateur, sans réponse.
+
+### Plans cotés APM des pièces
+
+- Téléchargés sur le PC de l'utilisateur dans `C:\Users\ydebe\Downloads\EE\doc_APM\5_Plans_pieces\` : `<REF> - 1.jpg` (rendu 3D) et `<REF> - 2.jpg` (plan coté), plus `index.csv`.
+- Poteau (plans KPT1, KPT4, KPT6) : tube Ø48,3 ; 1re rosace à 40 cm du bas du tube, puis tous les 50 cm, dernière à 10 cm du haut ; emboîtement Ø38 de 20 cm (le `.3dc` avait 18) ; trous de goupille Ø13,5 à 3,5 cm du bas du tube et 3,5 cm au-dessus du haut. Poids KPT4 9,9 kg, KPT6 14,4 kg.
+- Rosace (plan KEMB) : Ø123,5, 4 petits trous oblongs dans les axes, 4 grands trous à 45°, contour à 8 lobes.
+- Non cotés : épaisseur du tube (3,2 retenu, cohérent avec les poids), épaisseur de la rosace, forme exacte des trous.
 
 ### Données MTX (`EE-MTX\MTX\`)
 
