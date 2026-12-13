@@ -30,6 +30,7 @@ Le développement avance par petites étapes testées une à une dans cadwork pa
 |---|---|---|
 | `TestImport3dc/TestImport3dc.py` | Importe un `.3dc`, écrit un rapport (éléments, P1/P2, cotes, attributs), puis le pose sur un point cliqué par son origine | **Testé et fonctionnel** dans cadwork 2026 |
 | `PaletteEchafaudage/PaletteEchafaudage.py` | Palette tkinter calée à droite de la fenêtre cadwork : catégories automatiques d'après le nom des `.3dc`, vignettes dessinées (ou `apercus/<nom>.png`), filtre, pose | **v0.1 testée et fonctionnelle**. v0.2 livrée, **pas encore de retour utilisateur** |
+| `PoteauMetrix/PoteauMetrix.py` | Génère un poteau standard Metrix (KPT1 à KPT8) en cylindres cadwork : tube creux, rosaces percées, emboîtement, axe. Nom, référence en attribut utilisateur 2, désignation en 3, éléments regroupés. Cotes à confirmer sur le plan APM du KPT4 | v0.1 livrée, testée hors cadwork seulement |
 | `MTX_export_ifc.rb` | Script Ruby SketchUp : conversion en lot des `.skp` MTX en IFC, DWG ou OBJ | v3 livrée, voir plus bas |
 | `catalogue_metrix.csv` | Catalogue Metrix nettoyé (358 pièces), séparateur `;`, UTF-8 avec BOM | Livré |
 | Étude de faisabilité | Doc Claude : inventaire MTX, correspondance avec cadwork, architecture, phasage | Livrée |

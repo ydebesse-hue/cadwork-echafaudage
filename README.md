@@ -10,6 +10,7 @@ Contexte détaillé, conventions et état d'avancement : voir [CLAUDE.md](CLAUDE
 | Dossier | Rôle |
 |---|---|
 | `PaletteEchafaudage/` | Plugin cadwork : palette tkinter de pose des pièces |
+| `PoteauMetrix/` | Plugin cadwork : génère un poteau Metrix KPT1 à KPT8 en vrais cylindres (essai) |
 | `TestImport3dc/` | Plugin cadwork de test d'import d'un `.3dc` |
 | `sketchup/` | Script Ruby `MTX_export_ifc.rb` (conversion des `.skp` MTX) |
 | `donnees/` | `catalogue_metrix.csv` (catalogue nettoyé) |
