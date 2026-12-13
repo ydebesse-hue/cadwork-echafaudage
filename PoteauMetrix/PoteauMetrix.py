@@ -2,7 +2,7 @@
 """
 PoteauMetrix - génère un poteau standard Metrix (KPT1 à KPT8) en vrais cylindres dans cadwork 3D.
 
-Version 0.1 (essai)
+Version 0.2 (essai, cotes des plans APM)
   - demande la référence (KPT1 ... KPT8) ou la longueur en mètres ;
   - demande un point dans la vue 3D : c'est le point d'insertion (origine) du poteau ;
   - crée le tube, les rosaces, l'emboîtement (et un axe), en cylindres cadwork ;
@@ -12,10 +12,11 @@ Convention (identique à Poteau 2m.3dc et aux IFC MTX) :
   - origine (0,0,0) = point d'insertion, poteau vertical selon +Z ;
   - bas du tube à Z = 100 (hauteur d'embase) ;
   - rosaces tous les 500 mm : Z = 500, 1000, ... , longueur ;
-  - haut du tube à Z = longueur + 100, emboîtement au-dessus.
+  - haut du tube à Z = longueur + 100, emboîtement Ø38 de 200 mm au-dessus ;
+  - trous de goupille Ø13,5 à 35 mm du bas du tube et 35 mm au-dessus du haut du tube.
 
-Les cotes marquées "A CONFIRMER" viennent de l'import du .3dc / de valeurs courantes et doivent
-être vérifiées sur le plan coté Altrad Plettac Mefran du KPT4.
+Cotes relevées sur les plans cotés Altrad Plettac Mefran (KPT1, KPT4, KPT6, KEMB). Les cotes marquées
+"A CONFIRMER" ne figurent pas sur ces plans.
 Unités : millimètres.
 """
 
@@ -29,38 +30,42 @@ ATTRIBUT_DESIGNATION = 3          # n° d'attribut utilisateur pour la désignat
 TITRE_DESIGNATION = "Désignation Plettac"
 REGROUPER = True                  # assemble les éléments du poteau (ils se sélectionnent ensemble)
 CREER_AXE = True                  # ligne d'axe de Z 0 à Z longueur (comme dans le .3dc)
-PERCER_ROSACES = True             # trous dans les rosaces (plus réaliste, un peu plus lent)
+PERCER_ROSACES = True             # trous et festons des rosaces (plus réaliste, un peu plus lent)
+PERCER_GOUPILLES = True           # trous de goupille Ø13,5 du tube et de l'emboîtement
 COULEUR = None                    # n° de couleur cadwork, ou None pour garder la couleur active
 
-# Cotes (mm)
-TUBE_DIAMETRE = 48.3              # tube Ø48,3 (norme EN 39)
-TUBE_EPAISSEUR = 3.2              # A CONFIRMER sur le plan (3,2 donne un poids proche des 9,89 kg du KPT4)
-HAUTEUR_EMBASE = 100.0            # bas du tube au-dessus de l'origine (vu dans le .3dc et l'IFC)
-PAS_ROSACES = 500.0               # entraxe des rosaces
-ROSACE_DIAMETRE = 124.0           # A CONFIRMER
-ROSACE_EPAISSEUR = 10.0           # plaque de 10 mm dans le .3dc
-ROSACE_CENTREE = True             # True : la rosace est centrée sur Z = k x 500 ; False : posée dessus
-EMBOITEMENT_DIAMETRE = 38.0       # Ø38 dans le .3dc
-EMBOITEMENT_EPAISSEUR = 4.0       # A CONFIRMER (0 = cylindre plein)
-EMBOITEMENT_LONGUEUR = 180.0      # partie visible au-dessus du tube (Z 2100 -> 2280 pour KPT4)
+# Cotes (mm), relevées sur les plans cotés APM (KPT1, KPT4, KPT6, KEMB) sauf mention "A CONFIRMER"
+TUBE_DIAMETRE = 48.3              # 4,83 cm sur le plan
+TUBE_EPAISSEUR = 3.2              # A CONFIRMER : pas sur le plan ; 3,2 colle aux poids KPT4 (9,9 kg) et KPT6 (14,4 kg)
+HAUTEUR_EMBASE = 100.0            # bas du tube au-dessus de l'origine (.3dc, IFC MTX)
+PAS_ROSACES = 500.0               # 50 cm ; 1re rosace à 40 cm du bas du tube, dernière à 10 cm du haut
+ROSACE_DIAMETRE = 123.5           # 12,35 cm (plan KEMB, même rosace)
+ROSACE_EPAISSEUR = 10.0           # plaque de 10 mm dans le .3dc (environ 9 à 11 mm mesuré sur le plan)
+ROSACE_CENTREE = True             # la cote de 50 cm tombe au milieu de la rosace sur le plan
+EMBOITEMENT_DIAMETRE = 38.0       # 3,8 cm
+EMBOITEMENT_EPAISSEUR = 3.2       # A CONFIRMER (0 = cylindre plein) : le rendu APM montre un emboîtement creux
+EMBOITEMENT_LONGUEUR = 200.0      # 20 cm au-dessus du tube (le .3dc avait 180)
+TROU_GOUPILLE_DIAMETRE = 13.5     # trous de goupille Ø13,5 traversants
+TROU_GOUPILLE_HAUTEUR = 35.0      # à 3,5 cm du bas du tube et à 3,5 cm au-dessus du haut du tube
 
-# Trous des rosaces : (diamètre, distance au centre, angles en degrés). A CONFIRMER sur le plan.
-# 4 petits trous à 90° (lisses) et 4 grands trous à 45° (diagonales), approximés par des cercles.
-TROUS_ROSACE = [
-    (14.0, 43.0, (0, 90, 180, 270)),
-    (20.0, 43.0, (45, 135, 225, 315)),
-]
+# Rosace vue de dessus (mesurée sur le plan KEMB, approximée par des cercles) :
+#  - 4 petits trous oblongs dans les axes (lisses), environ 14 x 19 mm : 3 cercles Ø14 alignés ;
+#  - 4 grands trous à 45° (diagonales), environ 29 mm : un cercle Ø24 ;
+#  - contour festonné : 8 encoches de 3 mm entre les lobes.
+PETITS_TROUS = (14.0, (38.0, 40.75, 43.5), (0, 90, 180, 270))      # diamètre, distances au centre, angles
+GRANDS_TROUS = (24.0, (43.5,), (45, 135, 225, 315))
+FESTONS = (40.0, (ROSACE_DIAMETRE / 2.0 + 20.0 - 3.0,), (22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5))
 
 DENSITE_ACIER = 7.85e-6           # kg/mm3
 
-# Références Metrix connues (MTX_catalogue.txt) : longueur en m, poids catalogue en kg (None = inconnu ici)
+# Références Metrix (MTX_catalogue.txt) : longueur en m, poids du plan APM en kg (None = pas relevé)
 POTEAUX = {
     "KPT1": (0.5, None),
     "KPT2": (1.0, None),
     "KPT3": (1.5, None),
-    "KPT4": (2.0, 9.89),
+    "KPT4": (2.0, 9.9),
     "KPT5": (2.5, None),
-    "KPT6": (3.0, None),
+    "KPT6": (3.0, 14.4),
     "KPT7": (3.5, None),
     "KPT8": (4.0, None),
 }
@@ -97,54 +102,100 @@ def lire_saisie(texte):
     return reference_depuis_longueur(longueur), longueur
 
 
+def _outil(diametre, x, y, z, direction, longueur):
+    """Cylindre d'enlèvement : départ (x, y, z), direction (dx, dy, dz) unitaire, longueur."""
+    return {"diametre": float(diametre), "x": float(x), "y": float(y), "z": float(z),
+            "direction": tuple(float(v) for v in direction), "longueur": float(longueur)}
+
+
+def _outils_rosace(z0, z1):
+    outils = [_outil(TUBE_DIAMETRE, 0, 0, z0 - 1, (0, 0, 1), z1 - z0 + 2)]
+    if PERCER_ROSACES:
+        for diam, rayons, angles in (PETITS_TROUS, GRANDS_TROUS, FESTONS):
+            for a in angles:
+                c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+                for r in rayons:
+                    outils.append(_outil(diam, round(r * c, 6), round(r * s_, 6), z0 - 1,
+                                         (0, 0, 1), z1 - z0 + 2))
+    return outils
+
+
+def _outil_goupille(z):
+    """Trou de goupille traversant, horizontal selon Y, à la hauteur z."""
+    demi = TUBE_DIAMETRE / 2.0 + 5.0
+    return _outil(TROU_GOUPILLE_DIAMETRE, 0, -demi, z, (0, 1, 0), 2 * demi)
+
+
 def plan_poteau(longueur_mm):
     """Décrit les volumes du poteau, origine au point d'insertion, axe +Z.
 
-    Retourne une liste de dicts : {'role', 'nom', 'diametre', 'z0', 'z1', 'creux' (Ø intérieur ou 0),
-    'trous' (liste de (diamètre, x, y))}. Les rosaces sont listées de bas en haut.
+    Retourne une liste de dicts : {'role', 'nom', 'diametre', 'z0', 'z1', 'outils'}.
+    Chaque pièce est un cylindre vertical d'axe (0, 0) ; 'outils' sont les cylindres à retirer
+    (évidement, trous, festons). Les rosaces sont listées de bas en haut.
     """
     if longueur_mm <= 0:
         raise ValueError("longueur invalide")
     pieces = []
     z_bas = HAUTEUR_EMBASE
     z_haut = HAUTEUR_EMBASE + longueur_mm
-    pieces.append({
-        "role": "tube", "nom": "Tube", "diametre": TUBE_DIAMETRE,
-        "z0": z_bas, "z1": z_haut,
-        "creux": TUBE_DIAMETRE - 2 * TUBE_EPAISSEUR, "trous": [],
-    })
+
+    outils_tube = [_outil(TUBE_DIAMETRE - 2 * TUBE_EPAISSEUR, 0, 0, z_bas - 1, (0, 0, 1), longueur_mm + 2)]
+    if PERCER_GOUPILLES:
+        outils_tube.append(_outil_goupille(z_bas + TROU_GOUPILLE_HAUTEUR))
+    pieces.append({"role": "tube", "nom": "Tube", "diametre": TUBE_DIAMETRE,
+                   "z0": z_bas, "z1": z_haut, "outils": outils_tube})
+
     nb = int(round(longueur_mm / PAS_ROSACES))
-    trous = []
-    if PERCER_ROSACES:
-        for diam, rayon, angles in TROUS_ROSACE:
-            for a in angles:
-                r = math.radians(a)
-                trous.append((diam, round(rayon * math.cos(r), 6), round(rayon * math.sin(r), 6)))
     for k in range(1, nb + 1):
         z = k * PAS_ROSACES
         z0 = z - ROSACE_EPAISSEUR / 2.0 if ROSACE_CENTREE else z
-        pieces.append({
-            "role": "rosace", "nom": "Rosace", "diametre": ROSACE_DIAMETRE,
-            "z0": z0, "z1": z0 + ROSACE_EPAISSEUR,
-            "creux": TUBE_DIAMETRE, "trous": list(trous),
-        })
-    creux_emb = EMBOITEMENT_DIAMETRE - 2 * EMBOITEMENT_EPAISSEUR if EMBOITEMENT_EPAISSEUR > 0 else 0.0
-    pieces.append({
-        "role": "emboitement", "nom": "Emboîtement", "diametre": EMBOITEMENT_DIAMETRE,
-        "z0": z_haut, "z1": z_haut + EMBOITEMENT_LONGUEUR,
-        "creux": creux_emb, "trous": [],
-    })
+        z1 = z0 + ROSACE_EPAISSEUR
+        pieces.append({"role": "rosace", "nom": "Rosace", "diametre": ROSACE_DIAMETRE,
+                       "z0": z0, "z1": z1, "outils": _outils_rosace(z0, z1)})
+
+    outils_emb = []
+    if EMBOITEMENT_EPAISSEUR > 0:
+        outils_emb.append(_outil(EMBOITEMENT_DIAMETRE - 2 * EMBOITEMENT_EPAISSEUR, 0, 0, z_haut - 1,
+                                 (0, 0, 1), EMBOITEMENT_LONGUEUR + 2))
+    if PERCER_GOUPILLES:
+        outils_emb.append(_outil_goupille(z_haut + TROU_GOUPILLE_HAUTEUR))
+    pieces.append({"role": "emboitement", "nom": "Emboîtement", "diametre": EMBOITEMENT_DIAMETRE,
+                   "z0": z_haut, "z1": z_haut + EMBOITEMENT_LONGUEUR, "outils": outils_emb})
     return pieces
 
 
+def _aire_section(piece, pas=0.5):
+    """Aire (mm2) de la section horizontale d'une pièce, outils verticaux déduits (calcul sur grille)."""
+    r = piece["diametre"] / 2.0
+    cercles = [(o["x"], o["y"], (o["diametre"] / 2.0) ** 2)
+               for o in piece["outils"] if o["direction"] == (0.0, 0.0, 1.0)]
+    n = int(math.ceil(r / pas))
+    compte = 0
+    for i in range(-n, n + 1):
+        x = i * pas
+        for j in range(-n, n + 1):
+            y = j * pas
+            if x * x + y * y > r * r:
+                continue
+            if any((x - cx) ** 2 + (y - cy) ** 2 < r2 for cx, cy, r2 in cercles):
+                continue
+            compte += 1
+    return compte * pas * pas
+
+
 def poids_estime(longueur_mm):
-    """Poids théorique (kg) des volumes générés, pour comparaison avec le catalogue."""
+    """Poids théorique (kg) des volumes générés, pour comparaison avec le plan APM."""
     vol = 0.0
+    aire_rosace = None
     for p in plan_poteau(longueur_mm):
-        h = p["z1"] - p["z0"]
-        aire = math.pi / 4.0 * (p["diametre"] ** 2 - p["creux"] ** 2)
-        aire -= sum(math.pi / 4.0 * d ** 2 for d, _x, _y in p["trous"])
-        vol += aire * h
+        if p["role"] == "rosace":
+            if aire_rosace is None:
+                aire_rosace = _aire_section(p)
+            aire = aire_rosace
+        else:
+            vert = [o for o in p["outils"] if o["direction"] == (0.0, 0.0, 1.0)]
+            aire = math.pi / 4.0 * (p["diametre"] ** 2 - sum(o["diametre"] ** 2 for o in vert))
+        vol += aire * (p["z1"] - p["z0"])
     return vol * DENSITE_ACIER
 
 
@@ -159,20 +210,30 @@ def _cylindre(ec, cadwork, diametre, x, y, z0, z1):
     )
 
 
-def _evider(ec, cadwork, piece_id, diametre, x, y, z0, z1):
-    """Retire un cylindre (diamètre, axe vertical en x, y) de la pièce. Retourne True si réussi."""
-    outil = _cylindre(ec, cadwork, diametre, x, y, z0 - 1.0, z1 + 1.0)
-    if not outil:
-        return False
+def _usiner(ec, cadwork, piece_id, outils, ox, oy, oz):
+    """Retire d'un coup tous les cylindres-outils de la pièce. Retourne True si réussi."""
+    ids_outils = []
+    for o in outils:
+        d = o["direction"]
+        oid = ec.create_circular_beam_vectors(
+            o["diametre"], o["longueur"],
+            cadwork.point_3d(ox + o["x"], oy + o["y"], oz + o["z"]),
+            cadwork.point_3d(*d),
+            cadwork.point_3d(1.0, 0.0, 0.0) if d[2] else cadwork.point_3d(0.0, 0.0, 1.0),
+        )
+        if oid:
+            ids_outils.append(oid)
+    if not ids_outils:
+        return not outils
     try:
-        morceaux = ec.subtract_elements([outil], [piece_id]) or []
+        morceaux = ec.subtract_elements(ids_outils, [piece_id]) or []
         if morceaux:   # ne devrait pas arriver : on ne garde qu'une pièce
             ec.delete_elements(list(morceaux))
-        return True
+        return len(ids_outils) == len(outils)
     except Exception:
         return False
     finally:
-        ec.delete_elements([outil])
+        ec.delete_elements(ids_outils)
 
 
 def creer_poteau(origine, longueur_mm, reference=""):
@@ -204,12 +265,8 @@ def creer_poteau(origine, longueur_mm, reference=""):
             if not eid:
                 echecs.append(p["nom"])
                 continue
-            if p["creux"] > 0 and not _evider(ec, cadwork, eid, p["creux"], ox, oy, z0, z1):
-                echecs.append(p["nom"] + " (évidement)")
-            for d, x, y in p["trous"]:
-                if not _evider(ec, cadwork, eid, d, ox + x, oy + y, z0, z1):
-                    echecs.append(p["nom"] + " (trou)")
-                    break
+            if p["outils"] and not _usiner(ec, cadwork, eid, p["outils"], ox, oy, oz):
+                echecs.append(p["nom"] + " (perçage)")
             ac.set_comment([eid], p["nom"])
             ids.append(eid)
 
@@ -266,7 +323,7 @@ def main():
     msg = "PoteauMetrix : %s créé (%d éléments, %.2f kg théoriques" % (
         reference or designation(longueur), len(ids), poids)
     if reference and POTEAUX[reference][1]:
-        msg += ", catalogue %.2f kg" % POTEAUX[reference][1]
+        msg += ", plan APM %.1f kg" % POTEAUX[reference][1]
     uc.print_to_console(msg + ")")
 
 
